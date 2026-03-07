@@ -246,7 +246,7 @@ INSERT INTO Room (roomID, roomType, rate, gender, residenceID) VALUES
 
 -- ------------------------------------------------------------
 -- Contract
--- Only for students with Approved application + Accepted offer
+-- Only for students with Approved application and Accepted offer
 -- All 8 students qualify; we create 5+ contracts
 -- sid is UNIQUE in Contract, so one contract per student
 -- ------------------------------------------------------------
@@ -285,7 +285,7 @@ INSERT INTO MaintenanceRequest (requestID, requestDate, priority, status, roomID
 (705, '2025-01-17', 'Low',    'Closed', 407, 305, 602);
 
 -- ------------------------------------------------------------
--- StaffResidenceAssignment
+-- StaffResidenceAssignment 
 -- ------------------------------------------------------------
 INSERT INTO StaffResidenceAssignment (staffID, residenceID) VALUES
 (601, 301),
