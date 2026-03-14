@@ -12,7 +12,7 @@ CREATE TABLE CoopStudent (
 		REFERENCES Student(sid)
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
-);\
+);
 
 CREATE TABLE RAStudent (
 	sid 		INT PRIMARY KEY,
