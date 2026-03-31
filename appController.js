@@ -55,6 +55,21 @@ router.post("/insert-housing-application", async (req, res) => {
     }
 });
 
+router.post("/update-housing-application", async (req, res) => {
+    const { applicationID, dateApplied, status, term } = req.body;
+    const updateResult = await appService.updateHousingApplication(
+        applicationID,
+        dateApplied,
+        status,
+        term
+    );
+    if (updateResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);
