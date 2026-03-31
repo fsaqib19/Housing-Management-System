@@ -1,31 +1,58 @@
 /* GLOBAL STYLES */
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    padding: 40px;
-    max-width: 800px;
-    margin: auto;
-    line-height: 1.6;
-    background-color: #fffef5f9;
-    color: #313131;
+    font-family: Arial, sans-serif;
+    padding: 0;
+    margin: 0;
+    background-color: #f5f7fb;
+    color: #222;
 }
 
-hr {
-    border-top: 2px solid rgb(44, 51, 62);
-    margin: auto;
+header {
+    background: #002145;
+    color: white;
+    padding: 24px;
+    text-align: center;
+}
+
+main {
+    width: 85%;
+    margin: 30px auto;
+    display: grid;
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+form {
+    display: grid;
+    gap: 10px;
+}
+
+input, button {
+    padding: 10px;
+    font-size: 14px;
 }
 
 /* TABLE STYLES */
 table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #fff;
-    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.1);
-    border-radius: 5px;
+    margin-top: 12px;
 }
 
 th, td {
-    padding: 12px 15px;
-    border-bottom: 1px solid #ddd;
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+
+p {
+    margin-top: 10px;
 }
 
 th {
@@ -79,8 +106,3 @@ input::placeholder, textarea::placeholder {
     color: #aaa;
 }
 
-/* OTHER STYLES */
-.loading-gif {
-    height: 1em;
-    vertical-align: middle;
-}

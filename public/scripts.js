@@ -17,160 +17,102 @@
 
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
-    const statusElem = document.getElementById('dbStatus');
-    const loadingGifElem = document.getElementById('loadingGif');
-
-    const response = await fetch('/check-db-connection', {
-        method: "GET"
-    });
-
-    // Hide the loading GIF once the response is received.
-    loadingGifElem.style.display = 'none';
-    // Display the statusElem's text in the placeholder.
-    statusElem.style.display = 'inline';
-
-    response.text()
-    .then((text) => {
-        statusElem.textContent = text;
-    })
-    .catch((error) => {
-        statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
-    });
-}
-
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
+    const response = await fetch('/check-db-connection');
+    const text = await response.text();
+    document.getElementById('dbStatus').textContent = text;
     }
 
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
+async function loadResidences() {
+    const response = await fetch('/residences');
+    const responseData = await response.json();
+    const data = responseData.data;
+    let HTML = '<table><thead><tr><th>ID</th><th>Name</th><th>Street Address</th><th>City</th><th>Type</th></tr></thead><tbody>';
+    data.forEach(row => {
+        HTML += `<tr>
+           <td>${row[0]}</td>
+           <td>${row[1]}</td>
+           <td>${row[2]}</td>
+           <td>${row[3]}</td>
+           <td>${row[4]}</td>
+    </tr>`;
+        
+    });
+
+    HTML += '</tbody></table>';
+    document.getElementById('residenceResult').innerHTML=HTML;
+}
+    async function submitHousingApplication(event) {
+        event.preventDefault();
+        const payload = {
+            applicationID: document.getElementById('applicationID').value,
+            sid: document.getElementById('studentSID').value,
+            dateApplied: document.getElementById('dateApplied').value,
+            status: document.getElementById('applicationStatus').value,
+            term: document.getElementById('applicationTerm').value
+
+        };
+        const response = await fetch('/insert-housing-application', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:JSON.stringify(payload)
         });
-    });
-}
 
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
+        const result = await response.json();
+        document.getElementById('applicationMsg').textContent =
+        result.success ? 'Application submitted successfully.' : 'Error submitting application.';
     }
-}
 
-// Inserts new records into the demotable.
-async function insertDemotable(event) {
-    event.preventDefault();
+    async function loadContracts() {
+        const response = await fetch('/contracts');
+        const responseData = await response.json();
+        const data = responseData.data;
+        let HTML = '<table><thead><tr><th>Contract ID</th><th>Student SID</th><th>Room ID</th><th>Residence ID</th><th>Term</th></tr></thead><tbody>';
+        data.forEach(row => {
+            HTML += `<tr>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+                <td>${row[3]}</td>
+                <td>${row[4]}</td>
+            </tr>`;
 
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
+        });
+            HTML += '</tbody></table>';
+            document.getElementById('contractResult').innerHTML=HTML;
+        }
 
-    const response = await fetch('/insert-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
-    });
+        async function submitMaintenanceRequest(event) {
+            event.preventDefault();
 
-    const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
+            const payload = {
+                requestID: document.getElementById('requestID').value,
+                requestDate: document.getElementById('requestDate').value,
+                priority: document.getElementById('priority').value,
+                status: document.getElementById('requestStatus').value,
+                roomID: document.getElementById('roomID').value,
+                residenceID: document.getElementById('residenceID').value,
+                staffID: document.getElementById('staffID').value
+    
+            };
+            const response = await fetch('/insert-maintenance-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:JSON.stringify(payload)
+            });
+    
+            const result = await response.json();
+            document.getElementById('maintenanceMsg').textContent =
+            result.success ? 'Maintenance request submitted successfully.' : 'Error submitting maintenance request.';
+        }
 
-    if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error inserting data!";
-    }
-}
-
-// Updates names in the demotable.
-async function updateNameDemotable(event) {
-    event.preventDefault();
-
-    const oldNameValue = document.getElementById('updateOldName').value;
-    const newNameValue = document.getElementById('updateNewName').value;
-
-    const response = await fetch('/update-name-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('updateNameResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error updating name!";
-    }
-}
-
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
-    }
-}
+        document.getElementById('checkDbBtn').addEventListener('click', checkDbConnection);
+        document.getElementById('loadResidencesBtn').addEventListener('click', loadResidences);
+        document.getElementById('housingApplicationForm').addEventListener('submit', submitHousingApplication);
+        document.getElementById('loadContractsBtn').addEventListener('click', loadContracts);
+        document.getElementById('maintenanceForm').addEventListener('submit', submitMaintenanceRequest);
+        
 
 
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
-    checkDbConnection();
-    fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
-};
 
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
-function fetchTableData() {
-    fetchAndDisplayUsers();
-}
+    
+
