@@ -119,6 +119,20 @@ async function insertDemotable(id, name) {
     });
 }
 
+async function insertHousingApplication(applicationID, dateApplied, status, term, sid) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO HousingApplication (applicationID, dateApplied, status, term, sid)
+             VALUES (:applicationID, :dateApplied, :status, :term, :sid)`,
+            {applicationID, dateApplied, status, term, sid},
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -147,6 +161,7 @@ module.exports = {
     fetchDemotableFromDb,
     initiateDemotable, 
     insertDemotable, 
+    insertHousingApplication,
     updateNameDemotable, 
     countDemotable
 };
