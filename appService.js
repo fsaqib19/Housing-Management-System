@@ -148,6 +148,19 @@ async function updateHousingApplication(applicationID, dateApplied, status, term
     });
 }
 
+async function deleteHousingOffer(offerID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM HousingOffer WHERE offerID = :offerID`,
+            {offerID},
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -178,6 +191,7 @@ module.exports = {
     insertDemotable, 
     insertHousingApplication,
     updateHousingApplication,
+    deleteHousingOffer,
     updateNameDemotable, 
     countDemotable
 };

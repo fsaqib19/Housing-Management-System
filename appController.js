@@ -70,6 +70,16 @@ router.post("/update-housing-application", async (req, res) => {
     }
 });
 
+router.post("/delete-housing-offer", async (req, res) => {
+    const { offerID } = req.body;
+    const deleteResult = await appService.deleteHousingOffer(offerID);
+    if (deleteResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);
