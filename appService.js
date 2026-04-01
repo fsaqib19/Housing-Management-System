@@ -161,6 +161,196 @@ async function deleteHousingOffer(offerID) {
     });
 }
 
+async function insertMaintenanceRequest(requestID, requestDate, priority, status, roomID, residenceID, staffID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO MaintenanceRequest (requestID, requestDate, priority, status, roomID, residenceID, staffID)
+             VALUES (:requestID, :requestDate, :priority, :status, :roomID, :residenceID, :staffID)`,
+            {requestID, requestDate, priority, status, roomID, residenceID, staffID},
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch((error) => {
+        console.error('Failed to insert maintenance request:', error);
+        return false;
+    });
+}
+
+async function selectStudent(filters, useOr) {
+    return await withOracleDB(async (connection) => {
+        const allowedFields = ['sid', 'name', 'year', 'email'];
+        const allowedOperators = ['=', '<', '>', '<=', '>=', 'LIKE'];
+
+        const bindParams = {};
+        const conditions = [];
+        let bindIndex = 1;
+
+        if (Array.isArray(filters)) {
+            for (const filter of filters) {
+                if (!filter) {
+                    continue;
+                }
+
+                const { field, op, value } = filter;
+
+                if (!allowedFields.includes(field)) {
+                    continue;
+                }
+
+                if (!allowedOperators.includes(op)) {
+                    continue;
+                }
+
+                const bindKey = `value${bindIndex}`;
+                bindIndex++;
+
+                conditions.push(`${field} ${op} :${bindKey}`);
+                bindParams[bindKey] = value;
+            }
+        }
+
+        const separator = useOr ? ' OR ' : ' AND ';
+        let query = 'SELECT sid, name, year, email FROM Student';
+
+        if (conditions.length > 0) {
+            query += ` WHERE ${conditions.join(separator)}`;
+        }
+
+        const result = await connection.execute(query, bindParams);
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to select students:', error);
+        return [];
+    });
+}
+
+async function projectRoom(columns) {
+    return await withOracleDB(async (connection) => {
+        const allowedFields = ['roomID', 'residenceID', 'roomType', 'rate', 'gender'];
+        const selected = [];
+
+        if (Array.isArray(columns)) {
+            for (const col of columns) {
+                if (!allowedFields.includes(col)) {
+                    continue;
+                }
+                selected.push(col);
+            }
+        }
+
+        if (selected.length === 0) {
+            return [];
+        }
+
+        const query = `SELECT ${selected.join(', ')} FROM Room`;
+        const result = await connection.execute(query);
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to project rooms:', error);
+        return [];
+    });
+}
+
+async function joinRoomByStudent(sid) {
+    return await withOracleDB(async (connection) => {
+        const query = `
+            SELECT c.contractID, c.sid, c.term, c.startDate, c.endDate,
+                   r.roomID, r.residenceID, r.roomType, r.rate, r.gender,
+                   res.name
+            FROM Contract c
+            JOIN Room r ON c.roomID = r.roomID AND c.residenceID = r.residenceID
+            JOIN Residence res ON r.residenceID = res.residenceID
+            WHERE c.sid = :sid
+        `;
+        const result = await connection.execute(query, {sid});
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to join rooms:', error);
+        return [];
+    });
+}
+
+async function roomStatsByRes() {
+    return await withOracleDB(async (connection) => {
+        const query = `
+            SELECT residenceID, COUNT(*) AS roomCount, AVG(rate) AS avgRate
+            FROM Room
+            GROUP BY residenceID
+        `;
+        const result = await connection.execute(query);
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to aggregate rooms:', error);
+        return [];
+    });
+}
+
+async function roomMinByRes(minRooms) {
+    return await withOracleDB(async (connection) => {
+        const query = `
+            SELECT residenceID, COUNT(*) AS roomCount
+            FROM Room
+            GROUP BY residenceID
+            HAVING COUNT(*) >= :minRooms
+        `;
+        const result = await connection.execute(query, {minRooms});
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to aggregate rooms with min:', error);
+        return [];
+    });
+}
+
+async function roomAboveAvg() {
+    return await withOracleDB(async (connection) => {
+        const query = `
+            SELECT residenceID, AVG(rate) AS avgRate
+            FROM Room
+            GROUP BY residenceID
+            HAVING AVG(rate) > (SELECT AVG(rate) FROM Room)
+        `;
+        const result = await connection.execute(query);
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed nested aggregation:', error);
+        return [];
+    });
+}
+
+async function studentAllTerms(terms) {
+    return await withOracleDB(async (connection) => {
+        if (!Array.isArray(terms) || terms.length === 0) {
+            return [];
+        }
+
+        const bindParams = {};
+        const placeholders = [];
+
+        for (let i = 0; i < terms.length; i++) {
+            const key = `t${i + 1}`;
+            bindParams[key] = terms[i];
+            placeholders.push(`:${key}`);
+        }
+
+        bindParams.count = terms.length;
+
+        const query = `
+            SELECT s.sid, s.name
+            FROM Student s
+            JOIN HousingApplication ha ON ha.sid = s.sid
+            WHERE ha.term IN (${placeholders.join(', ')})
+            GROUP BY s.sid, s.name
+            HAVING COUNT(DISTINCT ha.term) = :count
+        `;
+
+        const result = await connection.execute(query, bindParams);
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed division query:', error);
+        return [];
+    });
+}
+
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -192,6 +382,14 @@ module.exports = {
     insertHousingApplication,
     updateHousingApplication,
     deleteHousingOffer,
+    insertMaintenanceRequest,
+    selectStudent,
+    projectRoom,
+    joinRoomByStudent,
+    roomStatsByRes,
+    roomMinByRes,
+    roomAboveAvg,
+    studentAllTerms,
     updateNameDemotable, 
     countDemotable
 };

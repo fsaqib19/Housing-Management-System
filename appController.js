@@ -55,6 +55,24 @@ router.post("/insert-housing-application", async (req, res) => {
     }
 });
 
+router.post("/insert-maintenance-request", async (req, res) => {
+    const { requestID, requestDate, priority, status, roomID, residenceID, staffID } = req.body;
+    const insertResult = await appService.insertMaintenanceRequest(
+        requestID,
+        requestDate,
+        priority,
+        status,
+        roomID,
+        residenceID,
+        staffID
+    );
+    if (insertResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 router.post("/update-housing-application", async (req, res) => {
     const { applicationID, dateApplied, status, term } = req.body;
     const updateResult = await appService.updateHousingApplication(
