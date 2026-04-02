@@ -41,6 +41,72 @@ async function loadResidences() {
     HTML += '</tbody></table>';
     document.getElementById('residenceResult').innerHTML=HTML;
 }
+
+function buildStudentFilters() {
+    const filters = [];
+
+    for (let i = 1; i <= 3; i++) {
+        const field = document.getElementById(`studentField${i}`).value;
+        const op = document.getElementById(`studentOp${i}`).value;
+        const value = document.getElementById(`studentValue${i}`).value.trim();
+
+        if (!field && !op && !value) {
+            continue;
+        }
+
+        if (!field || !op || !value) {
+            throw new Error(`Complete filter ${i} before submitting.`);
+        }
+
+        filters.push({ field, op, value });
+    }
+
+    if (filters.length === 0) {
+        throw new Error('Add at least one filter before submitting.');
+    }
+
+    return filters;
+}
+
+async function submitStudentSelection(event) {
+    event.preventDefault();
+
+    const resultContainer = document.getElementById('studentSelectionResult');
+
+    try {
+        const filters = buildStudentFilters();
+        const useOr = document.getElementById('studentSelectionMode').value === 'or';
+
+        const response = await fetch('/select-students', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filters, useOr })
+        });
+
+        const responseData = await response.json();
+        const data = responseData.data;
+
+        if (!data || data.length === 0) {
+            resultContainer.innerHTML = '<p>No matching students found.</p>';
+            return;
+        }
+
+        let HTML = '<table><thead><tr><th>SID</th><th>Name</th><th>Year</th><th>Email</th></tr></thead><tbody>';
+        data.forEach(row => {
+            HTML += `<tr>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+                <td>${row[3]}</td>
+            </tr>`;
+        });
+        HTML += '</tbody></table>';
+        resultContainer.innerHTML = HTML;
+    } catch (error) {
+        resultContainer.innerHTML = `<p>${error.message}</p>`;
+    }
+}
+
     async function submitHousingApplication(event) {
         event.preventDefault();
         const payload = {
@@ -107,6 +173,7 @@ async function loadResidences() {
 
         document.getElementById('checkDbBtn').addEventListener('click', checkDbConnection);
         document.getElementById('loadResidencesBtn').addEventListener('click', loadResidences);
+        document.getElementById('studentSelectionForm').addEventListener('submit', submitStudentSelection);
         document.getElementById('housingApplicationForm').addEventListener('submit', submitHousingApplication);
         document.getElementById('loadContractsBtn').addEventListener('click', loadContracts);
         document.getElementById('maintenanceForm').addEventListener('submit', submitMaintenanceRequest);
@@ -115,4 +182,3 @@ async function loadResidences() {
 
 
     
-

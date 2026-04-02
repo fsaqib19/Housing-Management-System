@@ -44,6 +44,12 @@ router.get('/residences', async (req, res) => {
     res.json({ data: tableContent });
 });
 
+router.post("/select-students", async (req, res) => {
+    const { filters, useOr } = req.body;
+    const tableContent = await appService.selectStudent(filters, useOr);
+    res.json({ data: tableContent });
+});
+
 router.post("/insert-housing-application", async (req, res) => {
     console.log("Housing application body:", req.body);
     const { applicationID, dateApplied, status, term, sid } = req.body;

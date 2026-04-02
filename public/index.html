@@ -31,6 +31,73 @@
         </section>
 
         <section class="card">
+            <h2>Select Students</h2>
+            <form id="studentSelectionForm">
+                <select id="studentSelectionMode">
+                    <option value="and">Match All Filters (AND)</option>
+                    <option value="or">Match Any Filter (OR)</option>
+                </select>
+
+                <select id="studentField1">
+                    <option value="">Filter 1 Field</option>
+                    <option value="sid">SID</option>
+                    <option value="name">Name</option>
+                    <option value="year">Year</option>
+                    <option value="email">Email</option>
+                </select>
+                <select id="studentOp1">
+                    <option value="">Filter 1 Operator</option>
+                    <option value="=">=</option>
+                    <option value="<"><</option>
+                    <option value=">">></option>
+                    <option value="<="><=</option>
+                    <option value=">=">>=</option>
+                    <option value="LIKE">LIKE</option>
+                </select>
+                <input type="text" id="studentValue1" placeholder="Filter 1 Value">
+
+                <select id="studentField2">
+                    <option value="">Filter 2 Field</option>
+                    <option value="sid">SID</option>
+                    <option value="name">Name</option>
+                    <option value="year">Year</option>
+                    <option value="email">Email</option>
+                </select>
+                <select id="studentOp2">
+                    <option value="">Filter 2 Operator</option>
+                    <option value="=">=</option>
+                    <option value="<"><</option>
+                    <option value=">">></option>
+                    <option value="<="><=</option>
+                    <option value=">=">>=</option>
+                    <option value="LIKE">LIKE</option>
+                </select>
+                <input type="text" id="studentValue2" placeholder="Filter 2 Value">
+
+                <select id="studentField3">
+                    <option value="">Filter 3 Field</option>
+                    <option value="sid">SID</option>
+                    <option value="name">Name</option>
+                    <option value="year">Year</option>
+                    <option value="email">Email</option>
+                </select>
+                <select id="studentOp3">
+                    <option value="">Filter 3 Operator</option>
+                    <option value="=">=</option>
+                    <option value="<"><</option>
+                    <option value=">">></option>
+                    <option value="<="><=</option>
+                    <option value=">=">>=</option>
+                    <option value="LIKE">LIKE</option>
+                </select>
+                <input type="text" id="studentValue3" placeholder="Filter 3 Value">
+
+                <button type="submit">Run Selection</button>
+            </form>
+            <div id="studentSelectionResult"></div>
+        </section>
+
+        <section class="card">
             <h2>Submit Housing Application</h2>
             <form id="housingApplicationForm">
                 <input type="number" id="applicationID" placeholder="Application ID" required>

@@ -119,11 +119,8 @@ async function insertDemotable(id, name) {
     });
 }
 
-// Add this to appService.js
-
 async function fetchResidences() {
     return await withOracleDB(async (connection) => {
-        // Selecting the 5 columns required by your frontend table
         const result = await connection.execute(
             'SELECT residenceID, name, streetAddress, city, resType FROM Residence'
         );
