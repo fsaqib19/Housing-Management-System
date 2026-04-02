@@ -133,7 +133,7 @@ CREATE TABLE StaffResidenceAssignment (
 -- ------------------------------------------------------------
 -- Student (8 total: 5 regular, includes RA and Coop students)
 -- ------------------------------------------------------------
-INSERT INTO Student (sid, name, year, email) VALUES (10000001, 'Alice Chen', 2, 'alice.chen@student.ubc.ca');
+INSERT INTO Student VALUES (10000001, 'Alice Chen', 2, 'alice.chen@student.ubc.ca');
 INSERT INTO Student (sid, name, year, email) VALUES (10000002, 'Bob Patel', 3, 'bob.patel@student.ubc.ca');
 INSERT INTO Student (sid, name, year, email) VALUES (10000003, 'Clara Nguyen', 1, 'clara.nguyen@student.ubc.ca');
 INSERT INTO Student (sid, name, year, email) VALUES (10000004, 'David Kim', 4, 'david.kim@student.ubc.ca');
