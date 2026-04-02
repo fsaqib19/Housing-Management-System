@@ -123,7 +123,7 @@ async function insertHousingApplication(applicationID, dateApplied, status, term
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `INSERT INTO HousingApplication (applicationID, dateApplied, status, term, sid)
-             VALUES (:applicationID, :dateApplied, :status, :term, :sid)`,
+             VALUES (:applicationID, TO_DATE(:dateApplied, 'YYYY-MM-DD'), :status, :term, :sid)`,
             {applicationID, dateApplied, status, term, sid},
             { autoCommit: true }
         );
@@ -137,7 +137,7 @@ async function updateHousingApplication(applicationID, dateApplied, status, term
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `UPDATE HousingApplication
-             SET dateApplied = :dateApplied, status = :status, term = :term
+             SET dateApplied = TO_DATE(:dateApplied, 'YYYY-MM-DD'), status = :status, term = :term
              WHERE applicationID = :applicationID`,
             {applicationID, dateApplied, status, term},
             { autoCommit: true }
@@ -165,7 +165,7 @@ async function insertMaintenanceRequest(requestID, requestDate, priority, status
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `INSERT INTO MaintenanceRequest (requestID, requestDate, priority, status, roomID, residenceID, staffID)
-             VALUES (:requestID, :requestDate, :priority, :status, :roomID, :residenceID, :staffID)`,
+             VALUES (:requestID, TO_DATE(:requestDate, 'YYYY-MM-DD'), :priority, :status, :roomID, :residenceID, :staffID)`,
             {requestID, requestDate, priority, status, roomID, residenceID, staffID},
             { autoCommit: true }
         );
