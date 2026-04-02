@@ -39,6 +39,11 @@ router.post("/insert-demotable", async (req, res) => {
     }
 });
 
+router.get('/residences', async (req, res) => {
+    const tableContent = await appService.fetchResidences();
+    res.json({ data: tableContent });
+});
+
 router.post("/insert-housing-application", async (req, res) => {
     console.log("Housing application body:", req.body);
     const { applicationID, dateApplied, status, term, sid } = req.body;

@@ -119,6 +119,21 @@ async function insertDemotable(id, name) {
     });
 }
 
+// Add this to appService.js
+
+async function fetchResidences() {
+    return await withOracleDB(async (connection) => {
+        // Selecting the 5 columns required by your frontend table
+        const result = await connection.execute(
+            'SELECT residenceID, name, streetAddress, city, resType FROM Residence'
+        );
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to fetch residences:', error);
+        return [];
+    });
+}
+
 async function insertHousingApplication(applicationID, dateApplied, status, term, sid) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -380,6 +395,7 @@ module.exports = {
     fetchDemotableFromDb,
     initiateDemotable, 
     insertDemotable, 
+    fetchResidences,
     insertHousingApplication,
     updateHousingApplication,
     deleteHousingOffer,
