@@ -50,6 +50,18 @@ router.post("/select-students", async (req, res) => {
     res.json({ data: tableContent });
 });
 
+router.post("/project-rooms", async (req, res) => {
+    const { columns } = req.body;
+    const tableContent = await appService.projectRoom(columns);
+    res.json({ data: tableContent });
+});
+
+router.post("/join-room-by-student", async (req, res) => {
+    const { sid } = req.body;
+    const tableContent = await appService.joinRoomByStudent(sid);
+    res.json({ data: tableContent });
+});
+
 router.post("/insert-housing-application", async (req, res) => {
     console.log("Housing application body:", req.body);
     const { applicationID, dateApplied, status, term, sid } = req.body;
