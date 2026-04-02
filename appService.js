@@ -128,7 +128,8 @@ async function insertHousingApplication(applicationID, dateApplied, status, term
             { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
+    }).catch((error) => {
+        console.error('Failed to insert housing application:', error);
         return false;
     });
 }

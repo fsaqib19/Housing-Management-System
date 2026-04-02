@@ -40,6 +40,7 @@ router.post("/insert-demotable", async (req, res) => {
 });
 
 router.post("/insert-housing-application", async (req, res) => {
+    console.log("Housing application body:", req.body);
     const { applicationID, dateApplied, status, term, sid } = req.body;
     const insertResult = await appService.insertHousingApplication(
         applicationID,
@@ -56,6 +57,7 @@ router.post("/insert-housing-application", async (req, res) => {
 });
 
 router.post("/insert-maintenance-request", async (req, res) => {
+    console.log("Maintenance request body:", req.body);
     const { requestID, requestDate, priority, status, roomID, residenceID, staffID } = req.body;
     const insertResult = await appService.insertMaintenanceRequest(
         requestID,
