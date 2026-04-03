@@ -44,6 +44,11 @@ router.get('/residences', async (req, res) => {
     res.json({ data: tableContent });
 });
 
+router.get('/contracts', async (req, res) => {
+    const tableContent = await appService.fetchContracts();
+    res.json({ data: tableContent });
+});
+
 router.post("/select-students", async (req, res) => {
     const { filters, useOr } = req.body;
     const tableContent = await appService.selectStudent(filters, useOr);
@@ -59,6 +64,28 @@ router.post("/project-rooms", async (req, res) => {
 router.post("/join-room-by-student", async (req, res) => {
     const { sid } = req.body;
     const tableContent = await appService.joinRoomByStudent(sid);
+    res.json({ data: tableContent });
+});
+
+router.get('/room-stats-by-res', async (req, res) => {
+    const tableContent = await appService.roomStatsByRes();
+    res.json({ data: tableContent });
+});
+
+router.post('/room-min-by-res', async (req, res) => {
+    const { minRooms } = req.body;
+    const tableContent = await appService.roomMinByRes(minRooms);
+    res.json({ data: tableContent });
+});
+
+router.get('/room-above-average', async (req, res) => {
+    const tableContent = await appService.roomAboveAvg();
+    res.json({ data: tableContent });
+});
+
+router.post('/students-all-terms', async (req, res) => {
+    const { terms } = req.body;
+    const tableContent = await appService.studentAllTerms(terms);
     res.json({ data: tableContent });
 });
 

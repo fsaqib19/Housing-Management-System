@@ -131,6 +131,18 @@ async function fetchResidences() {
     });
 }
 
+async function fetchContracts() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            'SELECT contractID, sid, roomID, residenceID, term FROM Contract ORDER BY contractID'
+        );
+        return result.rows;
+    }).catch((error) => {
+        console.error('Failed to fetch contracts:', error);
+        return [];
+    });
+}
+
 async function insertHousingApplication(applicationID, dateApplied, status, term, sid) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -393,6 +405,7 @@ module.exports = {
     initiateDemotable, 
     insertDemotable, 
     fetchResidences,
+    fetchContracts,
     insertHousingApplication,
     updateHousingApplication,
     deleteHousingOffer,
