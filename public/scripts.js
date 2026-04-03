@@ -199,7 +199,7 @@ async function submitStudentSelection(event) {
 
             let HTML = '<table><thead><tr>';
             checked.forEach(col => {
-                HTML += <th>${col}</th>
+                HTML += `<th>${col}</th>`;
             });
             HTML += '</tr></thead><tbody>';
 
@@ -259,6 +259,91 @@ async function submitStudentSelection(event) {
 
         }
 
+        async function submitRoomMin(event) {
+            event.preventDefault();
+
+            const minRooms = document.getElementById('minRooms').value;
+            const resultContainer = document.getElementById('roomMinByResResult');
+
+            const response = await fetch('/room-min-by-res', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ minRooms })
+            });
+
+            const responseData = await response.json();
+            const data = responseData.data;
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No residences meet that minimum room count.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr><th>Residence ID</th><th>Room Count</th></tr></thead><tbody>';
+            data.forEach(row => {
+                HTML += `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                </tr>`;
+            });
+            HTML += '</tbody></table>';
+            resultContainer.innerHTML = HTML;
+        }
+
+        async function loadAboveAvg() {
+            const resultContainer = document.getElementById('roomAboveAverageResult');
+            const response = await fetch('/room-above-average');
+            const responseData = await response.json();
+            const data = responseData.data;
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No residences are above the overall average room rate.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr><th>Residence ID</th><th>Average Rate</th></tr></thead><tbody>';
+            data.forEach(row => {
+                HTML += `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                </tr>`;
+            });
+            HTML += '</tbody></table>';
+            resultContainer.innerHTML = HTML;
+        }
+
+        async function submitAllTerms(event) {
+            event.preventDefault();
+
+            const term1 = document.getElementById('term1').value.trim();
+            const term2 = document.getElementById('term2').value.trim();
+            const resultContainer = document.getElementById('studentsAllTermsResult');
+
+            const response = await fetch('/students-all-terms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ terms: [term1, term2] })
+            });
+
+            const responseData = await response.json();
+            const data = responseData.data;
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No students were found in all selected terms.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr><th>SID</th><th>Name</th></tr></thead><tbody>';
+            data.forEach(row => {
+                HTML += `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                </tr>`;
+            });
+            HTML += '</tbody></table>';
+            resultContainer.innerHTML = HTML;
+        }
+
         async function loadRoomStatsByResidence() {
             const response = await fetch('/room-stats-by-res');
             const responseData = await response.json();
@@ -291,8 +376,11 @@ async function submitStudentSelection(event) {
         document.getElementById('loadContractsBtn').addEventListener('click', loadContracts);
         document.getElementById('maintenanceForm').addEventListener('submit', submitMaintenanceRequest);
         document.getElementById('projectRoomsForm').addEventListener('submit', submitProjectRooms);
-        document.getElementById('joinRoomsByStudentForm').addEventListener('submit', submitJoinRoomByStudent);
+        document.getElementById('joinRoomByStudentForm').addEventListener('submit', submitJoinRoomByStudent);
         document.getElementById('roomStatsBtn').addEventListener('click', loadRoomStatsByResidence);
+        document.getElementById('roomMinByResForm').addEventListener('submit', submitRoomMin);
+        document.getElementById('roomAboveAverageBtn').addEventListener('click', loadAboveAvg);
+        document.getElementById('studentsAllTermsForm').addEventListener('submit', submitAllTerms);
         
 
 
