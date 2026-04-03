@@ -315,25 +315,25 @@ async function submitStudentSelection(event) {
         async function submitAllTerms(event) {
             event.preventDefault();
 
-            const term1 = document.getElementById('term1').value.trim();
-            const term2 = document.getElementById('term2').value.trim();
-            const resultContainer = document.getElementById('studentsAllTermsResult');
+            const residence1 = document.getElementById('residence1').value.trim();
+            const residence2 = document.getElementById('residence2').value.trim();
+            const resultContainer = document.getElementById('staffAllResidencesResult');
 
-            const response = await fetch('/students-all-terms', {
+            const response = await fetch('/staff-all-residences', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ terms: [term1, term2] })
+                body: JSON.stringify({ residenceIds: [residence1, residence2] })
             });
 
             const responseData = await response.json();
             const data = responseData.data;
 
             if (!data || data.length === 0) {
-                resultContainer.innerHTML = '<p>No students were found in all selected terms.</p>';
+                resultContainer.innerHTML = '<p>No staff members were found for all selected residences.</p>';
                 return;
             }
 
-            let HTML = '<table><thead><tr><th>SID</th><th>Name</th></tr></thead><tbody>';
+            let HTML = '<table><thead><tr><th>Staff ID</th><th>Name</th></tr></thead><tbody>';
             data.forEach(row => {
                 HTML += `<tr>
                     <td>${row[0]}</td>
@@ -380,7 +380,7 @@ async function submitStudentSelection(event) {
         document.getElementById('roomStatsBtn').addEventListener('click', loadRoomStatsByResidence);
         document.getElementById('roomMinByResForm').addEventListener('submit', submitRoomMin);
         document.getElementById('roomAboveAverageBtn').addEventListener('click', loadAboveAvg);
-        document.getElementById('studentsAllTermsForm').addEventListener('submit', submitAllTerms);
+        document.getElementById('staffAllResidencesForm').addEventListener('submit', submitAllTerms);
         
 
 

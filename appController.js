@@ -83,9 +83,9 @@ router.get('/room-above-average', async (req, res) => {
     res.json({ data: tableContent });
 });
 
-router.post('/students-all-terms', async (req, res) => {
-    const { terms } = req.body;
-    const tableContent = await appService.studentAllTerms(terms);
+router.post('/staff-all-residences', async (req, res) => {
+    const { residenceIds } = req.body;
+    const tableContent = await appService.staffAllResidences(residenceIds);
     res.json({ data: tableContent });
 });
 
