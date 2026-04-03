@@ -369,6 +369,44 @@ async function submitStudentSelection(event) {
                 resultContainer.innerHTML = HTML;
         }
 
+        async function submitUpdateHousingApplication(event) {
+            event.preventDefault();
+
+            const payload = {
+                applicationID:document.getElementById('updateApplicationID').value,
+                dateApplied: document.getElementById('updateDateApplied').value,
+                status: document.getElementById('updateApplicationStatus').value,
+                term: document.getElementById('updateApplicationTerm').value
+
+            };
+
+            const response = await fetch('/update-housing-application', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ payload })
+            });
+
+            const result = await response.json();
+            document.getElementById('updateHousingApplicationMsg').textContent =
+            result.success ? 'Housing application updated successfully.' : 'Error updating housing application.';
+        }
+
+        async function submitDeleteHousingOffer(event) {
+            event.preventDefault();
+
+            const offerID = document.getElementById('deleteOfferID').value;
+
+            const response = await fetch('/delete-housing-offer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ offerID })
+            });
+
+            const result = await response.json();
+            document.getElementById('deleteHousingOfferMsg').textContent =
+            result.success ? 'Housing offer deleted successfully.' : 'Error deleting housing offer.';
+        }
+
         document.getElementById('checkDbBtn').addEventListener('click', checkDbConnection);
         document.getElementById('loadResidencesBtn').addEventListener('click', loadResidences);
         document.getElementById('studentSelectionForm').addEventListener('submit', submitStudentSelection);
@@ -381,6 +419,8 @@ async function submitStudentSelection(event) {
         document.getElementById('roomMinByResForm').addEventListener('submit', submitRoomMin);
         document.getElementById('roomAboveAverageBtn').addEventListener('click', loadAboveAvg);
         document.getElementById('studentsAllTermsForm').addEventListener('submit', submitAllTerms);
+        document.getElementById('updateHousingApplicationForm').addEventListener('submit', submitUpdateHousingApplication);
+        document.getElementById('deleteHousingOfferForm').addEventListener('submit', submitDeleteHousingOffer);
         
 
 
