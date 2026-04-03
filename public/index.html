@@ -130,6 +130,80 @@
             <p id="maintenanceMsg"></p>
 
         </section>
+        <section class="card">
+            <h2>Project Rooms</h2>
+            <form id="projectRoomsForm">
+                <label><input type="checkbox" name="roomColumns" value="roomID"> Room ID</label>
+                <label><input type="checkbox" name="roomColumns" value="residenceID"> Residence ID</label>
+                <label><input type="checkbox" name="roomColumns" value="roomType"> Room Type</label>
+                <label><input type="checkbox" name="roomColumns" value="rate"> Rate</label>
+                <label><input type="checkbox" name="roomColumns" value="gender"> Gender</label>
+                <button type="submit">Project Rooms</button>
+            </form>
+            <div id="projectRoomsResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Join Room by Student</h2>
+            <form id="joinRoomByStudentForm">
+                <input type="number" id="joinStudentSID" placeholder="Student SID" required>
+                <button type="submit">Find Room by Student</button>
+            </form>
+            <div id="joinRoomByStudentResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Room Stats by Residence</h2>
+            <button id="roomStatsBtn">Show Room Stats</button>
+            <div id="roomStatsResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Residences With Minimum Rooms</h2>
+            <form id="roomMinByResForm">
+                <input type="number" id="minRooms" placeholder="Minimum number of rooms" required>
+                <button type="submit">Show Residences</button>
+            </form>
+            <div id="roomMinByResResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Residences Above Average Room Rate</h2>
+            <button id="roomAboveAverageBtn">Show Above Average</button>
+            <div id="roomAboveAverageResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Students in All Terms</h2>
+            <form id="studentsAllTermsForm">
+                <input type="text" id="term1" placeholder="Term 1" required>
+                <input type="text" id="term2" placeholder="Term 2" required>
+                <button type="submit">Find Students</button>
+            </form>
+            <div id="studentsAllTermsResult"></div>
+        </section>
+
+        <section class="card">
+            <h2>Update Housing Application</h2>
+            <form id="updateHousingApplicationForm">
+                <input type="number" id="updateApplicationID" placeholder="Application ID" required>
+                <input type="date" id="updateDateApplied" required>
+                <input type="text" id="updateApplicationStatus" placeholder="New Status" required>
+                <input type="text" id="updateApplicationTerm" placeholder="New Term" required>
+                <button type="submit">Update Application</button>
+            </form>
+            <div id="updateHousingApplicationMsg"></div>
+        </section>
+
+        <section class="card">
+            <h2>Delete Housing Offer</h2>
+            <form id="deleteHousingOfferForm">
+                <input type="number" id="deleteOfferID" placeholder="Offer ID" required>
+                <button type="submit">Delete Offer</button>
+            </form>
+            <div id="deleteHousingOfferMsg"></div>
+        </section>
+
     </main>
     <script src="scripts.js"></script>
 </body>

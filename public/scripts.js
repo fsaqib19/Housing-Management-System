@@ -171,12 +171,128 @@ async function submitStudentSelection(event) {
             result.success ? 'Maintenance request submitted successfully.' : 'Error submitting maintenance request.';
         }
 
+        async function submitProjectRooms(event) {
+            event.preventDefault();
+
+            const checked = Array.from(document.querySelectorAll('input[name="roomColumns"]:checked'))
+            .map(box => box.value);
+
+            const resultContainer = document.getElementById('projectRoomsResult');
+            if (checked.length === 0) {
+                resultContainer.innerHTML ='<p>Select at least one column.</p>';
+                return;
+            }
+
+            const response = await fetch('/project-rooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:JSON.stringify({ columns: checked})
+            });
+
+            const responseData = await response.json();
+            const data = responseData.data;
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No room data found.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr>';
+            checked.forEach(col => {
+                HTML += <th>${col}</th>
+            });
+            HTML += '</tr></thead><tbody>';
+
+            data.forEach(row => {
+                HTML += '<tr>';
+                row.forEach(value => {
+                    HTML += `<td>${value}</td>`;
+                });
+                HTML += '</tr>';
+            });
+
+            HTML += '</tbody></table>';
+            resultContainer.innerHTML = HTML;
+        }
+
+        async function submitJoinRoomByStudent(event) {
+            event.preventDefault();
+
+            const sid = document.getElementById('joinStudentSID').value;
+            const resultContainer = document.getElementById('joinRoomByStudentResult');
+
+            const response = await fetch('/join-room-by-student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:JSON.stringify({ sid })
+            });
+
+            const responseData = await response.json();
+            const data = responseData.data;
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No room information found for this student.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr><th>Contract ID</th><th>SID</th><th>Term</th><th>Start Date</th><th>End Date</th><th>Room ID</th><th>Residence ID</th><th>Room Type</th><th>Rate</th><th>Gender</th><th>Residence Name</th></tr></thead><tbody>';
+
+            data.forEach(row => {
+                HTML += `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                    <td>${row[2]}</td>
+                    <td>${row[3]}</td>
+                    <td>${row[4]}</td>
+                    <td>${row[5]}</td>
+                    <td>${row[6]}</td>
+                    <td>${row[7]}</td>
+                    <td>${row[8]}</td>
+                    <td>${row[9]}</td>
+                    <td>${row[10]}</td>
+                </tr>`;
+    
+            });
+                HTML += '</tbody></table>';
+                resultContainer.innerHTML = HTML;
+
+
+        }
+
+        async function loadRoomStatsByResidence() {
+            const response = await fetch('/room-stats-by-res');
+            const responseData = await response.json();
+            const data = responseData.data;
+            const resultContainer = document.getElementById('roomStatsResult');
+
+            if (!data || data.length === 0) {
+                resultContainer.innerHTML = '<p>No statistics found.</p>';
+                return;
+            }
+
+            let HTML = '<table><thead><tr><th>Residence ID</th><th>Room Count</th><th>Average Rate</th></tr></thead><tbody>';
+
+            data.forEach(row => {
+                HTML += `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                    <td>${row[2]}</td>
+                </tr>`;
+    
+            });
+                HTML += '</tbody></table>';
+                resultContainer.innerHTML = HTML;
+        }
+
         document.getElementById('checkDbBtn').addEventListener('click', checkDbConnection);
         document.getElementById('loadResidencesBtn').addEventListener('click', loadResidences);
         document.getElementById('studentSelectionForm').addEventListener('submit', submitStudentSelection);
         document.getElementById('housingApplicationForm').addEventListener('submit', submitHousingApplication);
         document.getElementById('loadContractsBtn').addEventListener('click', loadContracts);
         document.getElementById('maintenanceForm').addEventListener('submit', submitMaintenanceRequest);
+        document.getElementById('projectRoomsForm').addEventListener('submit', submitProjectRooms);
+        document.getElementById('joinRoomsByStudentForm').addEventListener('submit', submitJoinRoomByStudent);
+        document.getElementById('roomStatsBtn').addEventListener('click', loadRoomStatsByResidence);
         
 
 
