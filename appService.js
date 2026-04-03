@@ -342,30 +342,30 @@ async function roomAboveAvg() {
     });
 }
 
-async function studentAllTerms(terms) {
+async function staffAllResidences(residenceIds) {
     return await withOracleDB(async (connection) => {
-        if (!Array.isArray(terms) || terms.length === 0) {
+        if (!Array.isArray(residenceIds) || residenceIds.length === 0) {
             return [];
         }
 
         const bindParams = {};
         const placeholders = [];
 
-        for (let i = 0; i < terms.length; i++) {
-            const key = `t${i + 1}`;
-            bindParams[key] = terms[i];
+        for (let i = 0; i < residenceIds.length; i++) {
+            const key = `r${i + 1}`;
+            bindParams[key] = residenceIds[i];
             placeholders.push(`:${key}`);
         }
 
-        bindParams.count = terms.length;
+        bindParams.count = residenceIds.length;
 
         const query = `
-            SELECT s.sid, s.name
-            FROM Student s
-            JOIN HousingApplication ha ON ha.sid = s.sid
-            WHERE ha.term IN (${placeholders.join(', ')})
-            GROUP BY s.sid, s.name
-            HAVING COUNT(DISTINCT ha.term) = :count
+            SELECT sm.staffID, sm.name
+            FROM StaffMember sm
+            JOIN StaffResidenceAssignment sra ON sra.staffID = sm.staffID
+            WHERE sra.residenceID IN (${placeholders.join(', ')})
+            GROUP BY sm.staffID, sm.name
+            HAVING COUNT(DISTINCT sra.residenceID) = :count
         `;
 
         const result = await connection.execute(query, bindParams);
@@ -416,7 +416,7 @@ module.exports = {
     roomStatsByRes,
     roomMinByRes,
     roomAboveAvg,
-    studentAllTerms,
+    staffAllResidences,
     updateNameDemotable, 
     countDemotable
 };
