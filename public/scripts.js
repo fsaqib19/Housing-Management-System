@@ -128,6 +128,29 @@ async function submitStudentSelection(event) {
         result.success ? 'Application submitted successfully.' : 'Error submitting application.';
     }
 
+    async function submitUpdateHousingApplication(event) {
+        event.preventDefault();
+
+        const payload = {
+            applicationID: document.getElementById('updateApplicationID').value,
+            dateApplied: document.getElementById('updateDateApplied').value,
+            status: document.getElementById('updateApplicationStatus').value,
+            term: document.getElementById('updateApplicationTerm').value
+        };
+
+        const response = await fetch('/update-housing-application', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        document.getElementById('updateHousingApplicationMsg').textContent =
+            result.success
+                ? 'Housing application updated successfully.'
+                : 'No housing application was updated. Check that the application ID exists.';
+    }
+
     async function loadContracts() {
         const response = await fetch('/contracts');
         const responseData = await response.json();
@@ -344,6 +367,24 @@ async function submitStudentSelection(event) {
             resultContainer.innerHTML = HTML;
         }
 
+        async function submitDeleteHousingOffer(event) {
+            event.preventDefault();
+
+            const offerID = document.getElementById('deleteOfferID').value.trim();
+            const resultContainer = document.getElementById('deleteHousingOfferMsg');
+
+            const response = await fetch('/delete-housing-offer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ offerID })
+            });
+
+            const result = await response.json();
+            resultContainer.textContent = result.success
+                ? 'Housing offer deleted successfully.'
+                : 'No housing offer was deleted. Check that the offer ID exists.';
+        }
+
         async function loadRoomStatsByResidence() {
             const response = await fetch('/room-stats-by-res');
             const responseData = await response.json();
@@ -373,6 +414,7 @@ async function submitStudentSelection(event) {
         document.getElementById('loadResidencesBtn').addEventListener('click', loadResidences);
         document.getElementById('studentSelectionForm').addEventListener('submit', submitStudentSelection);
         document.getElementById('housingApplicationForm').addEventListener('submit', submitHousingApplication);
+        document.getElementById('updateHousingApplicationForm').addEventListener('submit', submitUpdateHousingApplication);
         document.getElementById('loadContractsBtn').addEventListener('click', loadContracts);
         document.getElementById('maintenanceForm').addEventListener('submit', submitMaintenanceRequest);
         document.getElementById('projectRoomsForm').addEventListener('submit', submitProjectRooms);
@@ -381,6 +423,7 @@ async function submitStudentSelection(event) {
         document.getElementById('roomMinByResForm').addEventListener('submit', submitRoomMin);
         document.getElementById('roomAboveAverageBtn').addEventListener('click', loadAboveAvg);
         document.getElementById('staffAllResidencesForm').addEventListener('submit', submitAllTerms);
+        document.getElementById('deleteHousingOfferForm').addEventListener('submit', submitDeleteHousingOffer);
         
 
 
